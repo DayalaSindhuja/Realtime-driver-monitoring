@@ -1,0 +1,171 @@
+#include <LiquidCrystal.h>
+LiquidCrystal lcd(6,7,5,4,3,2);
+ #include <SoftwareSerial.h>
+SoftwareSerial mySerial(8,9);
+int alc    = 10;
+int eye    = 13;
+int motor  = 12;
+int buzzer = A1;
+char hels='x';
+char eyes='c';
+ed char flat[5],flong[5];
+char finallat[15]="17.4247\0",finallong[15]="078.2956\0";
+//17.4247853,078.2 int eye_flag=0;
+int rtr1=0;
+int dista=0;
+int dist1=0,dist2=0,dist3,sts1=0,sts2=0;
+long duration;
+int distanceCm, distanceInch;
+char rcv,pastnumber[11]; 
+int ii=0,i=0,lop=0;
+int  gps_status=0;
+float latitude=0; 
+float logitude=0;                       
+String Speed="";
+String gpsString="";
+char *test="$GPRMC";
+unsigned char gv=0,msg1[10],msg2[11];
+float lati=0,longi=0;
+unsigned int lati1=0,longi1=0;
+unsign 956469
+char fires[8];
+//14.4883° N, 79.9550°
+char res[130];
+void serialFlush()
+{
+  while(Serial.available() > 0) 
+  {
+    char t = Serial.read();
+  }
+} 
+void myserialFlush()
+{
+  while(mySerial.available() > 0) 
+  {
+    char t = mySerial.read();
+  }
+} 
+char check(char* ex,int timeout)
+{
+  int i=0;
+  int j = 0,k=0;
+  while (1)
+{
+sl:
+    if(mySerial.available() > 0)
+    {
+      res[i] = mySerial.read();
+      if(res[i] == 0x0a || res[i]=='>' || i == 100)
+      {
+        i++;
+        res[i] = 0;break;
+       }
+       i++;
+    }
+    j++;
+    if(j == 30000)
+    {
+      k++;
+     // Serial.println("kk");
+      j = 0;  
+    }
+    if(k > timeout)
+    {
+      //Serial.println("timeout");
+      return 1;
+     }
+  }//while 1
+  if(!strncmp(ex,res,strlen(ex)))
+  {
+   // Serial.println("ok..");
+    return 0;
+   }
+  else
+  {
+   // Serial.print("Wrong  ");
+   // Serial.println(res);
+    i=0;
+    goto sl;
+   }
+} 
+char buff[200],k=0;
+void upload(unsigned int s1,unsigned int s2,unsigned int s3);
+char readserver(void);
+void clearserver(void);
+const char* ssid = "iotserver";
+const char* password = "iotserver123";
+ int sti=0;
+String inputString = "";         // a string to hold incoming data
+boolean stringComplete = false;  // whether the string is complete
+void okcheck()
+{
+  unsigned char rcr;
+  do{
+      rcr = Serial.read();
+    }while(rcr != 'K');
+}
+void beep()
+{
+digitalWrite(buzzer, LOW);delay(2500);digitalWrite(buzzer, HIGH);  
+}
+void setup() 
+{  
+  char ret;  
+    pinMode(eye, INPUT);pinMode(alc, INPUT);
+    pinMode(motor, OUTPUT);
+    pinMode(buzzer, OUTPUT);
+   digitalWrite(motor, LOW);digitalWrite(buzzer, HIGH);
+   Serial.begin(9600);
+   mySerial.begin(9600);
+   lcd.begin(16,2);
+   lcd.clear();
+   lcd.setCursor(0, 0);lcd.print("Driver Realtime");
+   lcd.setCursor(0, 1);lcd.print("Drowsiness Attention");
+    delay(2500);
+   //get_gps();
+   //gps_convert();
+   lcd.clear();lcd.print("  Waiting For  ");
+   lcd.setCursor(0, 1);lcd.print("GPS .....");
+   delay(8000);
+    lcd.clear();
+    lcd.setCursor(0,0);
+    lcd.write("Lat:");
+    for(ii=0;ii<=6;ii++) lcd.write(finallat[ii]);
+         lcd.setCursor(0,1);
+    lcd.write("Long:");
+    for(ii=0;ii<=6;ii++) lcd.write(finallong[ii]);    
+    delay(1500); 
+    wifiinit();
+    delay(2500);
+    lcd.clear();
+    lcd.print("A:");//2-3-4,0
+    lcd.setCursor(8,0);
+    lcd.print("H:");//10,0
+     lcd.setCursor(8,1);
+     lcd.print("E:");//10,1
+  }
+char bf3[50];
+int g=0,f=0,count=0,lc=0;
+int cntlmk=0;
+int hbv=0,hbv1=0;
+int hbtc=0,hbtc1=0,rtrl=0;
+char alc_string[10];
+char vib_string[10];
+char hel_string[10];
+char eye_string[10];
+//int cntlmk=0;
+void loop() 
+{
+  memset(alc_string,'\0',strlen(alc_string));
+  if(digitalRead(alc) == LOW)
+    {
+      lcd.setCursor(2,0);lcd.print("ON ");
+      strcpy(alc_string,"ON");
+      digitalWrite(motor, LOW);beep();
+      upload(finallat,finallong,eye_string,alc_string,hbv1);
+    }
+  if(digitalRead(alc) == HIGH)
+    {
+      lcd.setCursor(2,0);lcd.print("OFF");
+      strcpy(alc_string,"OFF");
+    } 
